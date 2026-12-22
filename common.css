@@ -187,6 +187,8 @@ button { cursor: pointer; }
 .btn.quiet:hover { background: var(--hover); }
 .btn.wide { width: 100%; }
 
+/* Reduce Motion stops looping and shaking effects. Short transitions that answer
+   a hover or a click stay, so nothing jumps. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation: none !important; }
 }

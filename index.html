@@ -7,8 +7,8 @@
     <meta name="description" content="Two games about Indian and world history: a one-button date shooter and a timeline card game.">
     <title>History Games</title>
     <link rel="icon" type="image/png" href="favicon.png">
-    <link rel="stylesheet" href="common.css?v=2">
-    <link rel="stylesheet" href="home.css?v=2">
+    <link rel="stylesheet" href="common.css?v=3">
+    <link rel="stylesheet" href="home.css?v=3">
     <meta name="google-site-verification" content="LdRcpL4ZlmPKFmVNLY_O3wiQGTOFCVKnTKeRoqQJnXI" />
 </head>
 <body>
@@ -64,6 +64,24 @@
 
     HG.backdrop(document.getElementById('bg-shooter')).show(HG.pictureOfArticle('Battle of Waterloo'));
     HG.backdrop(document.getElementById('bg-cards')).show(HG.pictureOfArticle('Hampi'));
+
+    // Let the chosen half glide open before its game loads
+    const split = document.querySelector('.split');
+    split.addEventListener('click', e => {
+        const half = e.target.closest('.half');
+        if (!half || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // new tab etc. as usual
+        e.preventDefault();
+        if (split.classList.contains('going')) return;
+        half.classList.add('open');
+        split.classList.add('going');
+        setTimeout(() => { location.href = half.href; }, 760);
+    });
+
+    // Coming back with the browser's Back button: close up again
+    addEventListener('pageshow', () => {
+        split.classList.remove('going');
+        split.querySelectorAll('.open').forEach(half => half.classList.remove('open'));
+    });
 </script>
 
 </body>

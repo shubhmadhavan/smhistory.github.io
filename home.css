@@ -1,5 +1,9 @@
 /* Home page: two halves, side by side on every screen */
 
+:root {
+  --glide: 0.75s cubic-bezier(0.45, 0, 0.15, 1);      /* one speed for everything that moves */
+}
+
 html, body { height: 100%; }
 body { overflow: hidden; }
 
@@ -20,8 +24,22 @@ body { overflow: hidden; }
   justify-content: center;
   color: var(--paper);
   text-decoration: none;
-  transition: flex-grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: flex-grow var(--glide);
 }
+
+/* The photo keeps one size and is only uncovered, never stretched, as a half grows */
+.half .backdrop {
+  inset: 0 auto 0 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  will-change: transform;
+}
+
+/* After a click: the chosen half fills the screen, then its game opens */
+.split.going .half { flex-grow: 0; }
+.split.going .half.open { flex-grow: 1; }
+.stage, .blurb { transition: opacity 0.4s ease; }
+.split.going .half:not(.open) :is(.stage, .blurb) { opacity: 0; }
 .half.shooter { --tint: #C24A2C; }
 .half.cards   { --tint: #BC8632; }
 
@@ -70,7 +88,7 @@ body { overflow: hidden; }
   font-weight: 400;
   font-size: calc(var(--size) * 0.135);
   transform: rotate(-3deg);
-  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--glide);
 }
 .title::before {
   content: '';
@@ -101,7 +119,7 @@ body { overflow: hidden; }
   border: calc(var(--size) * 0.012) solid var(--paper);
   box-shadow: 5px 6px 0 var(--ink);
   transform-origin: 50% 100%;
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform var(--glide);
 }
 .fan i:first-child { transform: rotate(-15deg) translate(-18%, 0); background: #4a2519; }
 .fan i:last-child  { transform: rotate(13deg) translate(20%, 2%); background: #4c3a1c; }
@@ -109,9 +127,9 @@ body { overflow: hidden; }
 .blurb {
   position: relative;
   z-index: 4;
-  margin: clamp(0.8rem, 3vh, 2rem) 1rem 0;
+  margin: clamp(0.8rem, 3vh, 2rem) 0 0;
   padding: 0.55rem 0.8rem 0.35rem;
-  max-width: 24rem;
+  width: min(24rem, calc(50vw - 2rem));       /* fixed, so the text never re-wraps mid-move */
   background: var(--ink);
   text-align: center;
   font-size: clamp(0.9rem, 1.3vw, 1.1rem);
