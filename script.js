@@ -151,6 +151,7 @@ function setupQuestionCard() {
     questionCard.setAttribute('draggable', true);
 
     questionCard.ondragstart = dragStart;
+    questionCard.ondragend = () => document.body.classList.remove('dragging');
     focusDateInput();
 }
 
@@ -160,6 +161,7 @@ function shrinkQuestionCard() {
 
 function dragStart(e) {
     e.dataTransfer.setData('text/plain', 'dragging');
+    document.body.classList.add('dragging');       // lights up every gap
 }
 
 function disableDragging() {
@@ -411,6 +413,8 @@ function placeCard(position) {
     if (gameOver || locked || !currentQuestion || isNaN(position)) return;
 
     locked = true;
+    document.body.classList.remove('dragging');
+    document.body.classList.add('knows-gaps');     // first placement made: stop the gaps pulsing
 
     clearLatestWrong();
     clearFresh();

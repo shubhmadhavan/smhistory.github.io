@@ -39,7 +39,9 @@ body { min-height: 100vh; }
 .hud > a, .hud > div { pointer-events: auto; }
 .hud .tag-link { justify-self: start; }
 
-.brand { visibility: hidden; margin: 0; height: 2.75rem; overflow: hidden; font-size: 1.7rem; font-weight: 400; text-align: center; }
+.brand { opacity: 0.3; transition: opacity 0.35s ease-in; pointer-events: auto; cursor: default; visibility: hidden; margin: 0; height: 2.75rem; overflow: hidden; font-size: 1.7rem; font-weight: 400; text-align: center; }
+
+.brand:hover { opacity: 1; }
 
 .settings-container { justify-self: end; position: relative; }
 
@@ -104,6 +106,12 @@ body { min-height: 100vh; }
   line-height: 1.2;
 }
 
+/* the event is red, and so are the gaps it can go into */
+#question-event .s { background: var(--bad); color: var(--ink); }
+#question-event .s.inv { background: var(--ink); color: var(--bad); }
+
+.ask { margin: 0 0 0.45rem; text-align: center; color: var(--paper); font-size: 1.05rem; line-height: 1.2; }
+
 /* Question card shrinks once 20+ cards are on the table */
 .q-card.shrunk { min-height: 3rem; padding: 0.35rem 0.8rem; }
 .q-card.shrunk #question-event { font-size: 1.1rem; }
@@ -145,7 +153,7 @@ body { min-height: 100vh; }
 #submit-date:hover { background: var(--paper); }
 #bce-toggle:active, #submit-date:active { transform: translateY(2px); }
 
-.hint { display: none; margin: 0.55rem 0 0; text-align: center; font-size: 0.95rem; color: var(--text); }
+.hint { margin: 0.55rem 0 0; text-align: center; font-size: 0.95rem; color: var(--text); }
 
 /* =========================================================
    Timeline board
@@ -249,15 +257,24 @@ body { min-height: 100vh; }
 .dz-plus, .dz-text {
   position: relative;
   padding: 0.45rem 0.55rem 0.2rem;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--bad);
+  color: var(--ink);
   font-size: 0.95rem;
   line-height: 1.1;
+  transition: transform 0.15s;
 }
 .dz-plus { display: none; }
 .drop-zone:hover .dz-text, .drop-zone:active .dz-text, .drop-zone.over .dz-text,
 .drop-zone:hover .dz-plus, .drop-zone.over .dz-plus { background: var(--gold); color: var(--ink); }
 .drop-zone:hover::before, .drop-zone.over::before { background: var(--gold); }
+
+/* while dragging, every possible gap lights up */
+.dragging .drop-zone::before { background: var(--bad); }
+
+/* until the first placement, the gaps pulse to show they can be picked */
+body:not(.knows-gaps) .dz-plus, body:not(.knows-gaps) .dz-text { animation: beckon 1.3s ease-in-out infinite; }
+.drop-zone:hover > span { animation: none !important; }
+@keyframes beckon { 50% { transform: scale(1.18); } }
 
 /* =========================================================
    End-of-game dialog
@@ -312,7 +329,6 @@ body { min-height: 100vh; }
     margin-top: 0;
   }
   .brand { visibility: visible; height: auto; overflow: visible; }
-  .hint { display: block; }
   .stat.health, .stat.points { padding: 0; }
   .stat { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
   .stat.points { align-items: flex-end; }
@@ -349,8 +365,12 @@ body { min-height: 100vh; }
 
   .drop-zone { width: 2.3rem; height: auto; align-self: stretch; }
   .drop-zone::before { left: calc(50% - 2px); right: auto; top: 0; bottom: 0; width: 4px; height: auto; }
-  .dz-text { display: none; }
   .dz-plus { display: block; font-family: var(--type); }
+  .drop-zone:hover, .drop-zone.over { z-index: 6; }
+  .drop-zone:hover .dz-plus, .drop-zone.over .dz-plus { transform: scale(1.3); }
+  /* says what the gap means once you point at it */
+  .dz-text { display: none; position: absolute; top: calc(50% + 1.7rem); width: min-content; text-align: center; }
+  .drop-zone:hover .dz-text, .drop-zone.over .dz-text { display: block; }
 }
 
 /* short screens: phone held sideways */
