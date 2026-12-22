@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0C0A08">
+    <title>History Shooter | History Games</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="common.css">
+    <link rel="stylesheet" href="shooter.css">
+</head>
+<body>
+
+<div class="backdrop" id="backdrop"></div>
+
+<!-- The whole screen is the button -->
+<div id="stage" class="stage">
+    <canvas id="track" aria-hidden="true"></canvas>
+    <div id="centre" class="centre"><div id="centre-body" class="centre-body"></div></div>
+    <canvas id="play" aria-hidden="true"></canvas>
+    <p id="hint" class="hint"></p>
+</div>
+
+<div class="stat health" id="health-box" hidden><span class="stat-name">Health</span><span class="stat-value" id="health"></span></div>
+<div class="stat points" id="points-box" hidden><span class="stat-name">Points</span><span class="stat-value" id="points"></span></div>
+
+<header class="hud">
+    <a class="tag-link" href="index.html">Home</a>
+    <p id="progress" class="progress"></p>
+    <div class="settings-container">
+        <button id="settings-cog" class="cog" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.9 2h-3.8l-.5 2.6-1.6.7-2.2-1.5-2.7 2.7 1.5 2.2-.7 1.6L1.3 10.8v2.6l2.6.5.7 1.6-1.5 2.2 2.7 2.7 2.2-1.5 1.6.7.5 2.6h3.8l.5-2.6 1.6-.7 2.2 1.5 2.7-2.7-1.5-2.2.7-1.6 2.6-.5v-2.6l-2.6-.5-.7-1.6 1.5-2.2-2.7-2.7-2.2 1.5-1.6-.7zM12 8.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6z"/></svg>
+        </button>
+        <div id="settings-panel" class="settings-panel" hidden>
+            <p>Eras to include</p>
+
+            <label><input type="checkbox" id="setting-AH" checked> Ancient History</label>
+            <label><input type="checkbox" id="setting-MD" checked> Medieval Indian History</label>
+            <label><input type="checkbox" id="setting-MH" checked> Modern Indian History</label>
+            <label><input type="checkbox" id="setting-WH" checked> World History</label>
+
+            <p class="note" id="settings-note" role="status"></p>
+            <button id="apply-settings" class="btn wide" type="button">Apply &amp; restart</button>
+            <hr>
+            <label><input type="checkbox" id="opt-sound"> Sound</label>
+            <label><input type="checkbox" id="opt-slow"> Slower ticker</label>
+            <div id="relics-held"></div>
+        </div>
+    </div>
+</header>
+
+<a id="read-more" class="read-more" target="_blank" rel="noopener" hidden></a>
+
+<section id="over" class="over" aria-labelledby="over-title" hidden>
+    <div class="over-card">
+        <h2 id="over-title"></h2>
+        <p id="over-score" class="over-score"></p>
+        <p id="over-line"></p>
+        <div class="over-actions">
+            <button type="button" class="btn" id="again">Play again</button>
+            <a class="btn quiet" href="index.html">Home</a>
+        </div>
+        <div id="missed-box">
+            <h3>Dates to look up</h3>
+            <ul id="missed"></ul>
+        </div>
+    </div>
+</section>
+
+<div id="wipe" class="wipe" aria-hidden="true"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<script src="common.js"></script>
+<script src="shooter.js"></script>
+</body>
+</html>

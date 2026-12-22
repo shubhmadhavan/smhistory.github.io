@@ -8,12 +8,13 @@ let latestWrongCard = null;
 let locked = false;      // true while a placement is being shown, blocks double taps
 let gameOver = false;
 
-const settings = {
-    AH: true,
-    MD: true,
-    MH: true,
-    WH: true
-};
+let settings = HG.getEras();      // era filters, shared with History Shooter
+let allEvents = null;
+
+const backdrop = HG.backdrop(document.getElementById('backdrop'));
+const TINTS = ['#BC8632', '#C24A2C', '#7F8B3E', '#B0623A'];
+
+HG.cut(document.getElementById('brand'), 'Cards from History');
 
 const isTouch = window.matchMedia("(pointer: coarse)").matches;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -23,30 +24,11 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
    SETTINGS UI
    ============================================================ */
 
-const cog = document.getElementById("settings-cog");
-const panel = document.getElementById("settings-panel");
-
-cog.addEventListener("click", (e) => {
-    e.stopPropagation();
-    panel.classList.toggle("hidden-settings");
-});
-
-// tap outside closes the settings panel
-document.addEventListener("click", (e) => {
-    if (!panel.classList.contains("hidden-settings") && !panel.contains(e.target)) {
-        panel.classList.add("hidden-settings");
+HG.settingsPanel({
+    onApply(eras) {
+        settings = eras;
+        restartGame();
     }
-});
-
-document.getElementById("apply-settings").addEventListener("click", () => {
-
-    settings.AH = document.getElementById("setting-AH").checked;
-    settings.MD = document.getElementById("setting-MD").checked;
-    settings.MH = document.getElementById("setting-MH").checked;
-    settings.WH = document.getElementById("setting-WH").checked;
-
-    panel.classList.add("hidden-settings");
-    restartGame();
 });
 
 
@@ -97,9 +79,8 @@ function formatYear(dateString) {
 
 async function loadEvents() {
     try {
-        const response = await fetch('data/dates.json');
-        const data = await response.json();
-        eventsData = data.events.filter(event => settings[event.subj]);
+        allEvents = allEvents || await HG.loadData();
+        eventsData = allEvents.filter(event => settings[event.subj]);
         startGame();
     } catch (err) {
         showMessageInQuestionCard("Couldn't load the events. Please refresh.");
@@ -109,13 +90,13 @@ async function loadEvents() {
 function showMessageInQuestionCard(msg) {
     const questionEvent = document.getElementById('question-event');
     const questionCard = document.getElementById('question-card');
-    questionEvent.textContent = msg;
+    HG.strips(questionEvent, msg);
     questionCard.style.opacity = "1";
     questionCard.removeAttribute("draggable");
 }
 
 function showNoEventsMessage() {
-    showMessageInQuestionCard("Pick at least one era with 2+ events in Settings ⚙️");
+    showMessageInQuestionCard("Pick at least one era with 2+ events in Settings");
 }
 
 function startGame() {
@@ -163,19 +144,11 @@ function setupQuestionCard() {
 
     questionCard.style.opacity = "1";
 
-    questionEvent.textContent = currentQuestion.event;
+    HG.strips(questionEvent, currentQuestion.event);
+    backdrop.tint(TINTS[Math.floor(usedEvents.length / 5) % TINTS.length]);
+    backdrop.show(HG.pictureFor(currentQuestion));
 
     questionCard.setAttribute('draggable', true);
-
-    const oldImgDiv = questionCard.querySelector('.card-img');
-    if (oldImgDiv) oldImgDiv.remove();
-
-    if (currentQuestion.imgUrl) {
-        const imgDiv = document.createElement('div');
-        imgDiv.classList.add('card-img');
-        imgDiv.style.backgroundImage = `url('data_images/${currentQuestion.imgUrl}')`;
-        questionCard.appendChild(imgDiv);
-    }
 
     questionCard.ondragstart = dragStart;
     focusDateInput();
@@ -271,20 +244,23 @@ function createAnswerCard(card, index) {
     cardDiv.setAttribute('role', 'button');
     cardDiv.setAttribute('aria-label', `${card.event}. Tap to flip.`);
 
-    if (card.imgUrl) {
-        const imgDiv = document.createElement('div');
-        imgDiv.classList.add('card-img');
-        imgDiv.style.backgroundImage = `url('data_images/${card.imgUrl}')`;
-        cardDiv.appendChild(imgDiv);
-    }
+    const photo = document.createElement('div');
+    photo.classList.add('card-img');
+    cardDiv.appendChild(photo);
+    HG.pictureFor(card).then(src => {
+        // Wikipedia picture, or the local one if Wikipedia has nothing
+        const url = src || (card.imgUrl && `data_images/${encodeURIComponent(card.imgUrl)}`);
+        if (url) photo.style.backgroundImage = `url("${url}")`;
+    });
 
     const front = document.createElement('div');
     front.classList.add('card-info');
 
     front.innerHTML =
-        `<h3>${formatYear(card.year)}</h3>
+        `<h3></h3>
          <p class="event">${card.event}</p>
          <p class="info1">${card.info1}</p>`;
+    HG.cut(front.querySelector('h3'), formatYear(card.year));
 
     const back = document.createElement('div');
     back.classList.add('card-info-2', 'hidden');
@@ -293,7 +269,7 @@ function createAnswerCard(card, index) {
 
     const arrow = document.createElement('span');
     arrow.classList.add('card-globe');
-    arrow.textContent = '🌐';
+    arrow.textContent = 'Look up';
     arrow.setAttribute('role', 'link');
     arrow.setAttribute('aria-label', 'Search on the web');
 
@@ -377,19 +353,14 @@ function isOrderCorrect() {
 }
 
 function updateHearts() {
+    const left = 3 - strikes;
+    const row = document.getElementById('hearts');
+    row.setAttribute('aria-label', `${left} ${left === 1 ? 'life' : 'lives'} left`);
+    [...row.children].forEach((heart, i) => heart.classList.toggle('lost', i >= left));
+}
 
-    for (let i = 1; i <= 3; i++) {
-
-        const heart = document.getElementById(`heart${i}`);
-
-        if (i <= strikes) {
-            heart.textContent = '🤍';
-            heart.classList.add('lost');
-        } else {
-            heart.textContent = '❤️';
-            heart.classList.remove('lost');
-        }
-    }
+function showScore() {
+    HG.cut(document.getElementById('score'), score);
 }
 
 function pickNextQuestion() {
@@ -453,7 +424,7 @@ function placeCard(position) {
     if (correct) {
 
         score++;
-        document.getElementById('score').textContent = `Score: ${score}`;
+        showScore();
         insertedCard.fresh = true;
 
     } else {
@@ -607,7 +578,7 @@ document.addEventListener("keydown", function (e) {
    ============================================================ */
 
 function showModal(title, text) {
-    document.getElementById("modal-title").textContent = title;
+    HG.cut(document.getElementById("modal-title"), title);
     document.getElementById("modal-text").textContent = text;
     const overlay = document.getElementById("overlay");
     overlay.classList.add("show");
@@ -627,7 +598,7 @@ function endGame(won) {
 
     setTimeout(() => {
         if (won) {
-            showModal("You placed them all! 🎉", `Final score: ${score}`);
+            showModal("You placed them all!", `Final score: ${score}`);
         } else {
             showModal("Game over", `Final score: ${score}`);
         }
@@ -649,7 +620,7 @@ function restartGame() {
     hideModal();
 
     // Reset UI
-    document.getElementById("score").textContent = "Score: 0";
+    showScore();
     updateHearts();
 
     document.getElementById("card-container-table").innerHTML = "";
@@ -667,9 +638,6 @@ function restartGame() {
     questionCard.style.opacity = "0";
     questionCard.removeAttribute("draggable");
     questionCard.classList.remove("shrunk");
-
-    const oldImg = questionCard.querySelector(".card-img");
-    if (oldImg) oldImg.remove();
 
     // Reload filtered events
     loadEvents();
@@ -703,4 +671,5 @@ document.getElementById("modal-close").addEventListener("click", hideModal);
 
 
 // Start game
+showScore();
 loadEvents();

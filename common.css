@@ -1,0 +1,192 @@
+/* =========================================================
+   Shared look for the home page, Cards from History and History Shooter
+   Colours: the "Earthy dark" palette. Lettering: cut-out paper.
+   ========================================================= */
+
+@font-face { font-family: 'Special Elite';  src: url('fonts/special-elite.woff2') format('woff2');  font-display: swap; }
+@font-face { font-family: 'Abril Fatface';  src: url('fonts/abril-fatface.woff2') format('woff2');  font-display: swap; }
+@font-face { font-family: 'Alfa Slab One';  src: url('fonts/alfa-slab-one.woff2') format('woff2');  font-display: swap; }
+@font-face { font-family: 'Rye';            src: url('fonts/rye.woff2') format('woff2');            font-display: swap; }
+@font-face { font-family: 'UnifrakturCook'; src: url('fonts/unifrakturcook.woff2') format('woff2'); font-display: swap; font-weight: 400 700; }
+@font-face { font-family: 'Anton';          src: url('fonts/anton.woff2') format('woff2');          font-display: swap; }
+
+:root {
+  --bg: #100E0D;
+  --ink: #0C0A08;
+  --panel: #171412;
+  --hover: #211D1A;
+  --border: #38332D;
+  --text: #CFC9C0;
+  --muted: #9A8C7C;
+  --gold: #D9B87C;
+  --clay: #C98A60;
+  --rust: #C67467;
+  --moss: #A8B36B;
+  --bad: #E0624F;
+  --paper: #EADFC8;
+  --tint: #C24A2C;          /* duotone colour of the backdrop, changed from JS */
+  --type: 'Special Elite', 'Courier New', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--type);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input { font-family: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- Backdrop: Wikipedia photo pressed into one ink ---------- */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--tint);
+  isolation: isolate;
+  transition: background-color 0.6s;
+  pointer-events: none;
+}
+.backdrop img {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  object-fit: cover;
+  object-position: 50% 28%;
+  filter: grayscale(1) contrast(1.3) brightness(1.05) blur(1px);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.backdrop img.on { opacity: 1; }
+/* halftone dots */
+.backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle, rgba(12, 10, 8, 0.6) 32%, transparent 36%) 0 0 / 4px 4px;
+  opacity: 0.3;
+}
+/* vignette */
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(ellipse at 50% 45%, rgba(12, 10, 8, 0.26), rgba(12, 10, 8, 0.8) 100%);
+}
+
+/* ---------- Cut-out lettering (built by HG.cut / HG.strips) ---------- */
+
+.cut { display: inline-block; line-height: 1; }
+.cut .w { display: inline-block; white-space: nowrap; margin: 0 0.16em; }
+.cut .c {
+  display: inline-block;
+  padding: 0.1em 0.13em 0.06em;
+  margin: 0 -0.015em;
+  background: var(--paper);
+  color: var(--ink);
+  transform: translateY(var(--y)) rotate(var(--r));
+  clip-path: var(--p);
+  font-size: var(--s);
+}
+.cut .c.dots {
+  background:
+    radial-gradient(circle, rgba(12, 10, 8, 0.4) 28%, transparent 34%) 0 0 / 0.13em 0.13em,
+    var(--paper);
+}
+.cut .c.inv { background: var(--ink); color: var(--paper); }
+
+.strips .s {
+  display: inline-block;
+  padding: 0.26em 0.36em 0.1em;
+  margin: 0.05em 0.02em;
+  background: var(--paper);
+  color: var(--ink);
+  transform: rotate(var(--r));
+  clip-path: var(--p);
+}
+.strips .s.inv { background: var(--ink); color: var(--paper); }
+
+/* ---------- Small shared controls ---------- */
+
+.tag-link, .cog {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+  font-size: 1rem;
+  line-height: 1;
+}
+.tag-link { padding: 0.2rem 0.9rem 0; transform: rotate(-2deg); }
+.cog { width: 2.75rem; padding: 0; transform: rotate(3deg); }
+.cog svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
+.tag-link:hover, .cog:hover, .cog[aria-expanded="true"] { background: var(--paper); color: var(--ink); }
+
+.settings-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.6rem);
+  z-index: 60;
+  width: min(18.5rem, calc(100vw - 1.8rem));
+  padding: 1.1rem 1.1rem 1.2rem;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+  text-align: left;
+  font-size: 1rem;
+}
+.settings-panel[hidden] { display: none; }
+.settings-panel p { margin: 0 0 0.4rem; color: var(--gold); }
+.settings-panel p + p { color: var(--muted); }
+.settings-panel hr { border: 0; border-top: 1px solid var(--border); margin: 0.6rem 0; }
+.settings-panel label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.6rem;
+  cursor: pointer;
+}
+.settings-panel input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--gold); flex: none; }
+.settings-panel .note { color: var(--bad); min-height: 1.2em; margin: 0.4rem 0 0; font-size: 0.9rem; }
+
+.btn {
+  display: inline-block;
+  min-height: 2.9rem;
+  padding: 0.95rem 1.2rem 0.6rem;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.05rem;
+  line-height: 1.2;
+  text-decoration: none;
+  text-align: center;
+  clip-path: polygon(0 4%, 34% 0, 70% 3%, 100% 0, 99% 55%, 100% 97%, 62% 100%, 25% 97%, 1% 100%);
+}
+.btn:hover { background: var(--gold); }
+.btn.quiet { background: var(--ink); color: var(--paper); }
+.btn.quiet:hover { background: var(--hover); }
+.btn.wide { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
